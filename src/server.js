@@ -14,6 +14,11 @@ function send(res, status, body, headers = {}) {
   res.end(isText ? body : JSON.stringify(body));
 }
 
+function csvField(value) {
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
 function readJson(req) {
   return new Promise((resolve, reject) => {
     let data = '';
@@ -44,6 +49,16 @@ function createApp({ store = createStore() } = {}) {
     if (req.method === 'GET' && path === '/expenses') {
       const items = store.list();
       return send(res, 200, items);
+    }
+
+    if (req.method === 'GET' && path === '/expenses.csv') {
+      const lines = ['id,employee,date,category,amount,status,route'];
+      for (const item of store.list()) {
+        const amount = item.amount >= 1e21 ? `${BigInt(item.amount)}.00` : item.amount.toFixed(2);
+        lines.push([item.id, item.employee, item.date, item.category, amount, item.status, item.route]
+          .map(csvField).join(','));
+      }
+      return send(res, 200, `${lines.join('\n')}\n`, { 'content-type': 'text/csv; charset=utf-8' });
     }
 
     if (req.method === 'POST' && path === '/expenses') {
