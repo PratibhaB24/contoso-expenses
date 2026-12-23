@@ -57,6 +57,23 @@ test('FEAT-6: offset boundaries, partial pages and zero limit', () => withServer
   await page(url, '?limit=101&offset=10', records.slice(10, 110), records.length);
 }));
 
+test('FEAT-6: category filtering precedes pagination and determines the total', () => withServer(0, async (url) => {
+  const records = [];
+  for (const category of ['supplies', 'travel', 'supplies', 'travel']) {
+    const response = await fetch(`${url}/expenses`, {
+      method: 'POST', body: JSON.stringify({ ...expense, category }),
+    });
+    assert.equal(response.status, 201);
+    records.push(await response.json());
+  }
+  await page(url, '?category=travel&limit=1', [records[1]], 2);
+  await page(url, '?category=travel&limit=1&offset=1', [records[3]], 2);
+  await page(url, '?category=lodging&limit=1', [], 0);
+  const unknown = await fetch(`${url}/expenses?category=unknown&limit=1`);
+  assert.equal(unknown.status, 400);
+  assert.deepEqual(await unknown.json(), { errors: ['unknown category: unknown'] });
+}));
+
 test('FEAT-6: absent differs from empty, whitespace and repeated parameters', () => withServer(2, async (url, records) => {
   await page(url, '?limit=1', records.slice(0, 1), 2);
   await page(url, '?offset=1', records.slice(1), 2);

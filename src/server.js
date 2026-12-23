@@ -1,7 +1,7 @@
 'use strict';
 
 const http = require('node:http');
-const { normalizeExpense, ValidationError } = require('./expenses');
+const { CATEGORIES, normalizeExpense, ValidationError } = require('./expenses');
 const { approvalRoute, statusForRoute } = require('./policy');
 const { createStore } = require('./store');
 const { createAuditLog } = require('./audit');
@@ -75,7 +75,15 @@ function createApp({ store = createStore() } = {}) {
     }
 
     if (req.method === 'GET' && path === '/expenses') {
-      const items = store.list();
+      const categories = url.searchParams.getAll('category');
+      if (categories.length > 1) {
+        return send(res, 400, { errors: ['multiple category parameters are not allowed'] });
+      }
+      if (categories.length === 1 && !CATEGORIES.includes(categories[0])) {
+        return send(res, 400, { errors: [`unknown category: ${categories[0]}`] });
+      }
+      const allItems = store.list();
+      const items = categories.length ? allItems.filter((item) => item.category === categories[0]) : allItems;
       const bound = Math.max(100, items.length);
       const limit = paginationValue(url.searchParams, 'limit', 50, bound);
       const offset = paginationValue(url.searchParams, 'offset', 0, bound);
