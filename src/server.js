@@ -1,7 +1,7 @@
 'use strict';
 
 const http = require('node:http');
-const { normalizeExpense, ValidationError } = require('./expenses');
+const { CATEGORIES, normalizeExpense, ValidationError } = require('./expenses');
 const { approvalRoute, statusForRoute } = require('./policy');
 const { createStore } = require('./store');
 const { createAuditLog } = require('./audit');
@@ -50,8 +50,15 @@ function createApp({ store = createStore() } = {}) {
     }
 
     if (req.method === 'GET' && path === '/expenses') {
+      const categories = url.searchParams.getAll('category');
+      if (categories.length > 1) {
+        return send(res, 400, { errors: ['multiple category parameters are not allowed'] });
+      }
+      if (categories.length === 1 && !CATEGORIES.includes(categories[0])) {
+        return send(res, 400, { errors: [`unknown category: ${categories[0]}`] });
+      }
       const items = store.list();
-      return send(res, 200, items);
+      return send(res, 200, categories.length ? items.filter((item) => item.category === categories[0]) : items);
     }
 
     if (req.method === 'GET' && path === '/audit') {
