@@ -4,6 +4,7 @@ const http = require('node:http');
 const { normalizeExpense, ValidationError } = require('./expenses');
 const { approvalRoute, statusForRoute } = require('./policy');
 const { createStore } = require('./store');
+const { createAuditLog } = require('./audit');
 
 function send(res, status, body, headers = {}) {
   const isText = typeof body === 'string';
@@ -38,6 +39,8 @@ function readJson(req) {
 }
 
 function createApp({ store = createStore() } = {}) {
+  const audit = createAuditLog();
+
   async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const path = url.pathname;
@@ -49,6 +52,10 @@ function createApp({ store = createStore() } = {}) {
     if (req.method === 'GET' && path === '/expenses') {
       const items = store.list();
       return send(res, 200, items);
+    }
+
+    if (req.method === 'GET' && path === '/audit') {
+      return send(res, 200, audit.list());
     }
 
     if (req.method === 'GET' && path === '/expenses.csv') {
@@ -72,6 +79,7 @@ function createApp({ store = createStore() } = {}) {
         const expense = normalizeExpense(body);
         const route = approvalRoute(expense);
         const record = store.add({ ...expense, route, status: statusForRoute(route) });
+        audit.record({ expenseId: record.id, route, decidedBy: 'policy-engine', at: new Date().toISOString() });
         return send(res, 201, record);
       } catch (err) {
         if (err instanceof ValidationError) return send(res, 400, { errors: err.errors });
