@@ -38,6 +38,31 @@ function readJson(req) {
   });
 }
 
+// Return a value capped at bound, or null for an invalid decimal integer.
+function paginationValue(params, name, fallback, bound) {
+  const values = params.getAll(name);
+  if (values.length === 0) return fallback;
+  if (values.length !== 1) return null;
+
+  const match = /^([+-]?)(?:([0-9]+)(?:\.([0-9]*))?|\.([0-9]+))(?:[eE]([+-]?[0-9]+))?$/.exec(values[0]);
+  if (!match || match[0].length !== values[0].length) return null;
+
+  const fraction = match[3] === undefined ? (match[4] || '') : match[3];
+  const digits = `${match[2] || ''}${fraction}`.replace(/^0+/, '');
+  if (!digits) return 0;
+  if (match[1] === '-') return null;
+
+  let end = digits.length;
+  while (end > 0 && digits[end - 1] === '0') end--;
+  const significant = digits.slice(0, end);
+  const scale = BigInt(match[5] || '0') - BigInt(fraction.length)
+    + BigInt(digits.length - significant.length);
+  if (scale < 0n) return null;
+  if (BigInt(significant.length) + scale > BigInt(String(bound).length)) return bound;
+
+  return Math.min(bound, Number(significant + '0'.repeat(Number(scale))));
+}
+
 function createApp({ store = createStore() } = {}) {
   const audit = createAuditLog();
 
@@ -51,7 +76,15 @@ function createApp({ store = createStore() } = {}) {
 
     if (req.method === 'GET' && path === '/expenses') {
       const items = store.list();
-      return send(res, 200, items);
+      const bound = Math.max(100, items.length);
+      const limit = paginationValue(url.searchParams, 'limit', 50, bound);
+      const offset = paginationValue(url.searchParams, 'offset', 0, bound);
+      if (limit === null || offset === null) {
+        return send(res, 400, { errors: ['limit and offset must be non-negative integers'] });
+      }
+      return send(res, 200, items.slice(offset, offset + Math.min(limit, 100)), {
+        'x-total-count': String(items.length),
+      });
     }
 
     if (req.method === 'GET' && path === '/audit') {
