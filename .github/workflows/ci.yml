@@ -8,7 +8,11 @@ on:
 
 permissions:
   contents: read
-
+# One run per pull request: a newer push cancels the older, still-running run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  
 jobs:
   test:
     runs-on: ubuntu-latest

@@ -1,3 +1,4 @@
+<!-- RETIRED in Lab 4: replaced by .github/agents/code-reviewer.agent.md. Kept for audit history. -->
 ---
 name: Reviewer
 description: "Read-only reviewer. Checks a change against its approved plan, the issue contract and the tests. Never edits files."

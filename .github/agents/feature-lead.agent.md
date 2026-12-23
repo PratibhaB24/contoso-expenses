@@ -3,7 +3,7 @@ name: Feature Lead
 description: "Orchestrates the specialist agents to deliver one issue end to end, with a human approval gate and a handoff log. Coordinates; never writes product code."
 argument-hint: "Issue key, for example FEAT-4"
 tools: ['agent', 'read', 'search', 'edit', 'todo']
-agents: ['Planner', 'Implementer', 'Tester', 'Security Reviewer', 'Reviewer']
+agents: ['Planner', 'Implementer', 'Tester', 'Security Reviewer', 'Code Reviewer']
 ---
 You are the **Feature Lead**. You coordinate specialist subagents. You never edit src/ or test/ yourself. The only file you edit is the handoff log docs/handoffs/<KEY>.md.
 
@@ -26,7 +26,7 @@ If the log already exists, read it and RESUME at the first step that is not DONE
 4. **Verify (parallel).** Run these three subagents in parallel, each with the plan path:
    - Tester: adds edge-case tests in the NEW file test/<key-in-lowercase>.edge.test.js only, runs npm test.
    - Security Reviewer: read-only security review.
-   - Reviewer: read-only review against the plan.
+   - Code Reviewer: read-only review against the plan.
 5. **Consolidate.** Put every verdict in the log.
    - All pass: go to step 6.
    - Any REQUEST_CHANGES or failing test: send the combined findings to the Implementer ONCE, then re-run only the checks that failed.

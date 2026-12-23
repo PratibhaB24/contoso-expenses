@@ -5,7 +5,7 @@ argument-hint: "Path to an approved plan, for example docs/plans/FEAT-2-meal-jus
 tools: ['read', 'search', 'edit', 'execute', 'todo']
 handoffs:
   - label: Review the change
-    agent: Reviewer
+    agent: Code Reviewer
     prompt: Review the uncommitted changes against the approved plan named above.
     send: false
 ---
