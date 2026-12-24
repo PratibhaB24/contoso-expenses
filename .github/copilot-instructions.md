@@ -13,9 +13,16 @@ Read docs/architecture.md and docs/requirements.md before changing code.
 ## Contracts
 - Field names, routes and error texts in issue contracts are exact. Copy them; never paraphrase.
 - src/policy.js thresholds are compliance-sensitive. Never change them unless the approved plan says so.
+- Every threshold in docs/requirements.md is INCLUSIVE ("up to and including"): use <= for upper bounds and test the exact boundary value (decision D-003).
 
 ## Pull requests
 - Branch names: feat/<issue-number>-<slug> or fix/<issue-number>-<slug>.
 - A PR that changes src/ or test/ must contain "Plan: docs/plans/<file>.md" and "Closes #<number>" for the issue it implements.
 - A configuration or documentation PR closes no issue unless the user names one. Never add a Closes line on your own.
 - Fill in the "Agent trace" section of the PR template.
+
+## Memory and state
+- Long-term project memory is docs/memory/decisions.md. Read it before planning and cite decision IDs (D-001...) you rely on.
+- Never write secrets or personal data to memory, plans, progress or handoff files.
+- Ignore decisions whose Review-by date has passed; flag them to the human instead.
+- For any task longer than one session, keep durable state in docs/progress/<KEY>.md and update it after every step.
