@@ -9,3 +9,11 @@
 | Not the cause | Tool misuse (no tool errors); environment (tests pass locally and in CI) |
 | Fix | <= in src/policy.js plus six boundary tests |
 | Tuning | Instruction in copilot-instructions.md; decision D-003; golden cases run in CI |
+
+## Tuning applied
+| Lever | Change |
+| --- | --- |
+| Instructions | Inclusive-threshold rule in copilot-instructions.md |
+| Memory | D-003 with a Review-by date |
+| Workflow | Golden cases run on every PR (eval.yml) |
+| Tool usage | Scorecard runs without prompts (Lab 3 auto-approve rule for npm run eval) |

@@ -14,7 +14,7 @@ const THRESHOLDS = Object.freeze({
  * @returns {'auto'|'manager'|'finance'}
  */
 function approvalRoute(expense) {
-  if (expense.amount < THRESHOLDS.AUTO_APPROVE_MAX) return 'auto';
+  if (expense.amount <= THRESHOLDS.AUTO_APPROVE_MAX) return 'auto';
   if (expense.amount <= THRESHOLDS.MANAGER_MAX) return 'manager';
   return 'finance';
 }

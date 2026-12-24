@@ -52,7 +52,7 @@ test('FEAT-3: export preserves creation order, formats amounts and escapes field
     'exp-0002,"comma, name",2020-01-01,travel,1.00,approved,auto',
     'exp-0003,"double ""quote""",2020-01-01,travel,42.50,approved,auto',
     'exp-0004,below,2020-01-01,travel,99.99,approved,auto',
-    'exp-0005,"line\nbreak",2020-01-01,travel,100.00,pending_approval,manager',
+    'exp-0005,"line\nbreak",2020-01-01,travel,100.00,approved,auto',
     'exp-0006,"carriage\rreturn",2020-01-01,travel,100.01,pending_approval,manager',
     'exp-0007,large,2020-01-01,travel,10000000000000000000000.00,pending_approval,finance',
     '',
