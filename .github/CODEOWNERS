@@ -1,4 +1,4 @@
-# No default owner: docs and tests need a normal review, not a code-owner review.
+# No default owner : docs and tests need a normal review, not a code-owner review.
 
 # Compliance-sensitive code
 /src/policy.js            @PratibhaB24
