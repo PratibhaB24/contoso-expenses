@@ -1,7 +1,11 @@
-# Default owner for everything
-*                @PratibhaB24
+# No default owner: docs and tests need a normal review, not a code-owner review.
 
-# Compliance-sensitive code and agent configuration
-/src/policy.js   @PratibhaB24
-/.github/        @PratibhaB24
-/config/         @PratibhaB24
+# Compliance-sensitive code
+/src/policy.js            @PratibhaB24
+
+# Agent configuration, guardrails and automation (agents must not change these alone)
+/.github/                @PratibhaB24
+/config/                 @PratibhaB24
+
+# Plan approvals are a human decision
+/docs/plans/              @PratibhaB24
